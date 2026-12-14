@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules
+dist
+coverage
+build
+
+# Version control and editor metadata
+.git
+.vscode
+.aistudio
+.antigravity
+
+# Environment and local-only files
+.env
+.env.*
+!.env.example
+.DS_Store
+._*
+*.log
