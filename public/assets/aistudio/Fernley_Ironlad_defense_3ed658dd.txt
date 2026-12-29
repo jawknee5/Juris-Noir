@@ -1,0 +1,197 @@
+========================================================================
+PART I: IRONCLAD DEFENSE CASE — STRUCTURE AND THEORY
+========================================================================
+
+THE DEFENSE THEME IN ONE SENTENCE
+
+The State cannot prove misdemeanor domestic violence beyond a reasonable doubt under NRS 200.485 and NRS 33.018 because:
+(1) Critical Body-Worn Camera (BWC) footage from Lyon County Sheriff's Office Report 25LY04046 was never provided to the Defendant prior to trial;
+(2) The complaining witness's own December 17, 2025 written admission proves her allegations were retaliatory after Defendant ended the relationship, cut off contact, and relocated to Silver Springs, NV too become a full time caretaker for an elderly veteran; and
+(3) Defendant subsequently had to obtain a Temporary Protective Order (TPO) against the complaining witness which was denied for unknown reasons, only for the state/court to impose one that affected both parties, which Ms. Simon repeatedly violated in March and May 2026.
+
+------------------------------------------------------------------------
+CORE DEFENSE PILLARS (BLADES 1 - 5)
+------------------------------------------------------------------------
+
+BLADE 1: PRE-TRIAL MOTION IN LIMINE — UNPRODUCED BODY-WORN CAMERA (BWC) FOOTAGE (NRS 174.235; BRADY V. MARYLAND)
+
+Why This Matters:
+On September 8, 2026 at 10:59 AM, Defendant submitted a written demand to defense counsel for his complete case file and discovery, explicitly requesting all body-worn camera and dashcam footage. On September 8, 2026 at 12:48 PM, defense counsel's office produced only four redacted PDF files and stated in writing:
+"This is the information that is currently available. While there is bodycam footage, the files are too large to send via email."
+Proceeding to trial without Defendant having inspected the primary objective video recording of the scene, statements, and physical condition of the parties violates NRS 174.235, NRS 289.830, and Brady v. Maryland, 373 U.S. 83 (1963).
+
+Defense Proposition:
+Before the first witness is sworn, move on the record to:
+(a) Exclude any officer testimony describing scenes, statements, or observations captured on the unproduced BWC footage; or
+(b) Compel immediate production and grant a recess or continuance for Defendant to review the complete BWC video with counsel.
+
+BLADE 2: IMPEACHMENT BY WRITTEN ADMISSION OF RETALIATORY MOTIVE (NRS 50.085; GIGLIO V. UNITED STATES)
+
+Why This Matters:
+After residing at 430 Willow Way, Fernley, NV in November 2025, Defendant ended his relationship with complaining witness Mallory Leon (also known as Mallory Simon), cut off all communication, and relocated to Silver Springs, NV. On December 17, 2025, Mallory Leon sent an unsolicited email from malloryleon2012@yahoo.com confessing her retaliatory motive in her own words:
+
+"I just want to know why? Why did you put me in the position I'm in? All I wanted was to love you and help you better your life. I really believe every word you said. I hate that I've had to make the moves I have made. I never wanted any of this. It hurts me deeply to have to be this way when I still care so much for you. Did you ever actually love me or was I just a toy for your pleasure? I still worry about you but I don't love you anymore I hate that it's come to this. You cut me off like I was nothing. Like we never shared anything real. Crazy thing is no matter how far you go I still would go out of my way to help you if ever you reached out and needed it. I hope you're still sober but I've heard your not You are now in California. Please take care of yourself. Mallory Leon"
+
+Defense Proposition:
+Cross-examine the complaining witness line-by-line on her December 17, 2025 email under NRS 50.085 (bias, interest, and retaliatory motive) and NRS 50.135 (prior inconsistent statements). A genuine victim in fear does not write to the accused complaining "You cut me off like I was nothing," admitting "I hate that I've had to make the moves I have made," and offering to "go out of my way to help you if ever you reached out."
+
+BLADE 3: REVERSAL OF PROTECTED PARTY STATUS — ACCUSER'S STALKING & VIOLATIONS OF DEFENDANT'S MARCH 2026 TPO
+
+Why This Matters:
+Far from being the aggressor, Defendant had to obtain a Temporary Protective Order (TPO) against Mallory Simon/Leon while maintaining strict zero-contact which was denied by the court but imposed a separate one by the state. Despite the TPO, Mallory repeatedly violated no-contact boundaries and stalked Defendant through third parties:
+1. March 10, 2026 Report to Nevada Private Investigator Josh Barnes (jbarnes@nevada-pi.com): Defendant sent photographic proof (Screenshot_20260310_135708_Messages.jpg) of Mallory's direct text message violation and reported:
+"Hey Josh here's a screen shot of the text she sent me also she has been attempting to contact 3rd parties in order to find out info on me i.e. my location, where abouts, etc. As well as has told a friend of mine that she (Mallory) has people following her (my friend) to find anything out and reporting it back its becoming stalking, harassment, and honestly making me fearful just to walk to a gas station or even just cross the street"
+2. May 1, 2026 Unsolicited Email Violation (Subject: "You got mail"): Mallory Leon again emailed Defendant directly from malloryleon2012@yahoo.com:
+"I don't know how else to reach you but I have received Mail for you in my mailbox. Please let me know what you want me to do with it wether it's give it to Someone to give to you or have it sent back to the place it was mailed from. Mallory Leon"
+
+Defense Proposition:
+Introduce the March 10, 2026 PI report/screenshot and the May 1, 2026 email to prove that Defendant is the party who had to seek court protection from the complaining witness's ongoing pursuit and stalking.
+
+BLADE 4: EVIDENTIARY AUDIT OF REDACTED DISCOVERY PACKET (LYDA00005 PAGES 00001 - 00009, PHOTOS & AMENDED COMPLAINT)
+
+Why This Matters:
+The written discovery production consists of only four redacted PDF files:
+1. 00001 - 00007 25LY04046 Report_Redacted.pdf (1.68 MB, Bates LYDA00005)
+2. 00008 - 00009 PC Sheet_Redacted.pdf (1.74 MB, Bates LYDA00005)
+3. AMENDED CRIMINAL COMPLAINT MISD FJC RODRIGUEZ_Redacted.pdf (980 KB)
+4. Discovery photos.pdf (24.76 MB)
+Redactions strip Defendant of witness contact details and context, while the photographs lack certified medical records, forensic camera metadata (EXIF timestamps), or independent eyewitness corroboration. Furthermore, the Amended Complaint misspells Defendant's legal surname as "RODRIGUEZ" instead of "RODRIQUEZ."
+
+Defense Proposition:
+Object under NRS 51.035 (hearsay), NRS 52.015 (authentication/foundation), and NRS 50.275 (improper lay medical causation) to any attempt to use unauthenticated photographs or redacted officer summaries as proof beyond a reasonable doubt.
+
+BLADE 5: SIXTH AMENDMENT CONFRONTATION CLAUSE (CRAWFORD V. WASHINGTON) & WITNESS SEQUESTRATION (NRS 50.155)
+
+Why This Matters:
+Under Crawford v. Washington, 541 U.S. 36 (2004), testimonial out-of-court statements made to investigating deputies after any ongoing emergency had ended are inadmissible unless the declarant testifies at trial and is subject to cross-examination. Under NRS 50.155, the Defense has the right to exclude all non-testifying witnesses from the courtroom or Zoom session so witnesses cannot tailor their testimony to match one another.
+
+Defense Proposition:
+Invoke NRS 50.155 witness sequestration at the start of the 1:00 PM bench trial, and interpose immediate Sixth Amendment Crawford objections if the State attempts to elicit out-of-court statements through the investigating deputy.
+
+========================================================================
+PART II: WHAT THE PROSECUTION WILL TRY — AND HOW WE CUT IT APART
+========================================================================
+
+PROSECUTION CLAIM 1: "The complaining witness gave a credible account of domestic battery."
+DEFENSE RESPONSE: Confront her immediately with her verbatim December 17, 2025 email ("I hate that I've had to make the moves I have made... You cut me off like I was nothing"). That written admission proves her accusation was a retaliatory reaction to Defendant ending the relationship and moving to California before defendant ever even moved there in the first place.
+
+PROSECUTION CLAIM 2: "The photographs in Discovery photos.pdf corroborate physical injury."
+DEFENSE RESPONSE: Photographs without native EXIF timestamps, certified medical records, or independent eyewitnesses do not prove when, how, or by whom a mark was caused—especially when the objective Body-Worn Camera footage from Report 25LY04046 was withheld from the Defendant prior to trial.
+
+PROSECUTION CLAIM 3: "The complaining witness was in fear of the Defendant."
+DEFENSE RESPONSE: Her own post-incident conduct disproves fear. On December 17, 2025, she wrote to Defendant offering to "go out of my way to help you if ever you reached out." Defendant then had to obtain a Temporary Protective Order against her in which the court denied only for the state to impose there own, which she violated in March 2026 (texting him and using third parties to track his location) and again on May 1, 2026 (emailing him about mail).
+
+PROSECUTION CLAIM 4: "The deputy's Probable Cause sheet (00008 - 00009) supports conviction."
+DEFENSE RESPONSE: Probable cause is merely an arrest threshold, not proof beyond a reasonable doubt. The deputy did not witness any altercation, relied on unverified one-sided statements, and had no knowledge of the complaining witness's December 17, 2025 retaliation admission or her 2026 TPO violations.
+
+========================================================================
+SECTION 1: DEFENDANT'S INSTRUCTION SHEET TO DEFENSE COUNSEL
+========================================================================
+
+TO: Patrick Mansfield, Esq. & Melissa Mansfield (mmlawfirm@mansfieldmayo.com / melissa@mansfieldmayo.com)
+FROM: Johnathan Raias Rodriquez, Defendant (jawknee.rodriquez@gmail.com / 408-512-5446)
+DATE: October 27, 2026
+RE: Trial Directives — Case No. 25CR430 3F / LCSO Report No. 25LY04046
+
+1. Zero Stipulations & Strict Proof:
+I have maintained 100% no-contact with Mallory Leon/Simon since relocating to California. Do not stipulate to any element of the State's case. Require strict proof beyond a reasonable doubt under NRS 200.485 and NRS 33.018.
+
+2. Place Formal Objection on the Record Regarding Unproduced BWC Footage:
+Before opening statements, place a formal objection on the record under NRS 174.235 and Brady v. Maryland noting that on September 8, 2026, I requested all BWC footage, that your office confirmed BWC footage exists under Report 25LY04046 ("While there is bodycam footage, the files are too large to send via email"), and that I have not been provided that video prior to trial. Move to exclude officer testimony regarding BWC-recorded events or request a recess to review the video with me.
+
+3. Mark and Introduce Defense Exhibits A, B, and C:
+Ensure the following three electronic records are marked as Defense Exhibits and used during cross-examination:
+- Defense Exhibit A: December 17, 2025 email from Mallory Leon (malloryleon2012@yahoo.com) admitting "I hate that I've had to make the moves I have made... You cut me off like I was nothing."
+- Defense Exhibit B: March 10, 2026 email and text screenshot (Screenshot_20260310_135708_Messages.jpg) sent to Nevada Private Investigator Josh Barnes (jbarnes@nevada-pi.com) documenting Mallory Simon's violation of my TPO and third-party stalking.
+- Defense Exhibit C: May 1, 2026 email from Mallory Leon (malloryleon2012@yahoo.com, Subject: "You got mail") attempting to initiate contact in violation of no-contact boundaries.
+
+4. Correct Legal Surname & Note Military Service Record:
+State on the record that my true legal surname is RODRIQUEZ (spelled with a Q, R-O-D-R-I-Q-U-E-Z, DOB 11/14/1991), not "RODRIGUEZ" as misspelled on the Amended Criminal Complaint, and note my record as an honorably discharged U.S. Army Airborne Cavalry Scout and Combat Medic veteran (E-5).
+
+========================================================================
+SECTION 2: EXHAUSTIVE CHRONOLOGICAL TIMELINE OF EVENTS
+========================================================================
+
+- June 4 - 11, 2025: Documented Cash App card transactions in Fernley, NV (Dollar Tree on June 4; Shell Service Station on June 7, 8, 10, and 11; Fernley Nugget ATM withdrawal on June 10).
+- November 2025: Defendant resides at 430 Willow Way, Fernley, NV 89408.
+- December 2025 (Prior to Dec 17): Defendant ends the relationship with Mallory Leon/Simon, cuts off all communication, and relocates from Fernley, NV to California. LCSO Report 25LY04046 / Case No. 25CR430 3F initiated.
+- December 17, 2025 (19:00 UTC): Mallory Leon (malloryleon2012@yahoo.com) sends unsolicited email to Defendant admitting: "I hate that I've had to make the moves I have made... You cut me off like I was nothing... Crazy thing is no matter how far you go I still would go out of my way to help you if ever you reached out and needed it... You are now in California."
+- January 6, 2026: Fernley Justice Court Clerk Kelsey Ravetto issues first setting notice in Case 25CR430 3F to mmlawfirm@mansfieldmayo.com and Lyon County DA Legal Assistant Marcia Filipas (mfilipas@lyon-county.org).
+- March 10, 2026 (21:03 UTC): Having obtained a Temporary Protective Order (TPO) against Mallory Simon, Defendant emails Nevada PI Josh Barnes (jbarnes@nevada-pi.com) with Screenshot_20260310_135708_Messages.jpg documenting her direct text violation, third-party location inquiries, and stalking of his friend.
+- April 2 & April 23, 2026: Clerk Kelsey Ravetto issues follow-up setting notices in Case 25CR430 3F.
+- May 1, 2026 (18:56 UTC): Mallory Leon emails Defendant again from malloryleon2012@yahoo.com (Subject: "You got mail", filed under label m.-leon-tpo-violations) asking him to contact her regarding mail.
+- June 24, 2026: Clerk Kelsey Ravetto issues trial setting notice in Case 25CR430 3F.
+- August 11, 2026: Pre-trial court appearance held via Fernley Court Zoom (Meeting ID: 775 575 3355, Passcode: 89408).
+- September 8, 2026 (10:59 AM): Defendant sends formal written discovery demand to mmlawfirm@mansfieldmayo.com requesting the complete case file, including all BWC footage and 911 audio.
+- September 8, 2026 (12:48 PM): Mansfield Mayo (Kisha Sarna, CC melissa@mansfieldmayo.com) emails four redacted PDFs (LYDA00005 pages 00001-00009, Amended Complaint, and Discovery Photos) and states: "While there is bodycam footage, the files are too large to send via email."
+- October 27, 2026 (1:00 PM PDT): 3-Day Bench Trial commences in Fernley Justice & Municipal Court via Zoom.
+
+========================================================================
+SECTION 3: DEFENDANT'S SWORN FACT DECLARATION (PURSUANT TO NRS 53.045)
+========================================================================
+
+I, Johnathan Raias Rodriquez, declare under penalty of perjury under the laws of the State of Nevada (NRS 53.045) as follows:
+
+1. My true and legal name is Johnathan Raias Rodriquez (spelled with a "Q", R-O-D-R-I-Q-U-E-Z, born November 14, 1991), although the Amended Criminal Complaint in Case No. 25CR430 3F misspells my surname as "RODRIGUEZ." I am an honorably discharged United States Army Airborne Cavalry Scout and Combat Medic veteran (Sergeant, E-5). I have personal knowledge of all facts stated herein.
+
+2. Through November 2025, I resided at 430 Willow Way, Fernley, NV 89408. At no time did I commit any act of unlawful physical battery or domestic violence against Mallory Leon (also known as Mallory Simon). Rather, I ended my involvement with Ms. Leon/Simon, initiated a complete communication cut-off, and relocated to California.
+
+3. Following my departure to California and refusal to communicate with her, I received an unsolicited email from Ms. Leon (malloryleon2012@yahoo.com) on December 17, 2025, in which she wrote: "I hate that I've had to make the moves I have made. I never wanted any of this... You cut me off like I was nothing... Crazy thing is no matter how far you go I still would go out of my way to help you if ever you reached out and needed it... You are now in California."
+
+4. Because of Ms. Leon/Simon's ongoing harassment and stalking behavior, I obtained a Temporary Protective Order (TPO) against her. Despite the TPO and my strict refusal to engage with her, Ms. Leon/Simon continued to contact me directly and through third parties. On March 10, 2026, I forwarded a screenshot (Screenshot_20260310_135708_Messages.jpg) of her direct text violation and third-party stalking to private investigator Josh Barnes (jbarnes@nevada-pi.com). On May 1, 2026, she again emailed me directly (Subject: "You got mail") in violation of no-contact boundaries.
+
+5. On September 8, 2026, I formally requested my complete discovery file, including all Body-Worn Camera (BWC) footage. On that same date, my counsel's office sent four redacted PDFs (LYDA00005) and stated that although BWC footage exists, it was not included because the files were too large for email. I have not been provided the BWC video for personal inspection prior to today's bench trial.
+
+I declare under penalty of perjury under the laws of the State of Nevada that the foregoing is true and correct.
+Executed on this 27th day of October, 2026, at San Jose, California.
+
+/s/ Johnathan Raias Rodriquez
+Johnathan Raias Rodriquez, Declarant & Defendant
+
+========================================================================
+SECTION 4: COURTROOM OBJECTIONS & MOTION IN LIMINE CHECKLIST
+========================================================================
+
+1. OBJECTION TO UNPRODUCED BODY-WORN CAMERA FOOTAGE (NRS 174.235; NRS 289.830; BRADY V. MARYLAND):
+"Your Honor, prior to the swearing of the first witness, the Defense objects to the introduction of any testimony or evidence derived from law enforcement contacts where Body-Worn Camera footage exists under LCSO Report 25LY04046 but was never provided to Mr. Rodriquez following his written demand on September 8, 2026. The Defense moves to exclude any officer observations that would have been captured on BWC, or in the alternative, requests a recess for Mr. Rodriquez to review the complete BWC video with counsel."
+
+2. INVOCATION OF WITNESS EXCLUSION RULE (NRS 50.155):
+"Your Honor, the Defense invokes the rule of exclusion of witnesses pursuant to NRS 50.155 and requests that all non-testifying witnesses be placed in the Zoom waiting room or excluded from the courtroom."
+
+3. SIXTH AMENDMENT CONFRONTATION & HEARSAY OBJECTION (CRAWFORD V. WASHINGTON; NRS 51.035):
+"Objection, Your Honor. Calls for hearsay under NRS 51.035 and violates the Sixth Amendment Confrontation Clause under Crawford v. Washington. Any narrative statement made to an investigating deputy after the scene was secured is testimonial and cannot be relayed through law enforcement."
+
+4. OBJECTION TO PHOTOGRAPHS WITHOUT FOUNDATION OR METADATA (NRS 52.015; NRS 50.275):
+"Objection, Your Honor. Lack of foundation under NRS 52.015, lack of native EXIF timestamp verification, and improper lay opinion on medical causation under NRS 50.275."
+
+5. RIGHT TO CROSS-EXAMINE ON BIAS, RETALIATORY MOTIVE & TPO VIOLATIONS (NRS 50.085; DAVIS V. ALASKA):
+"Your Honor, under Davis v. Alaska and NRS 50.085, bias and retaliatory motive are never collateral. The complaining witness's December 17, 2025 written admission and her March and May 2026 violations of Mr. Rodriquez's TPO go directly to her motive to fabricate."
+
+========================================================================
+SECTION 5: TARGETED CROSS-EXAMINATION & IMPEACHMENT SCRIPT
+========================================================================
+
+PART A: CROSS-EXAMINATION OF COMPLAINING WITNESS (MALLORY LEON / SIMON)
+
+Module 1 — Relationship Cut-Off & California Relocation:
+Q1: "Isn't it true that in late 2025, Mr. Rodriquez ended his relationship with you, cut off communication with you, and moved away from Fernley, Nevada to California?"
+Q2: "And you were upset that Mr. Rodriquez cut off all contact with you and left Nevada, correct?"
+
+Module 2 — Confrontation with December 17, 2025 Email (Defense Exhibit A):
+Q3: "Your email address is malloryleon2012@yahoo.com, correct?"
+Q4: "On December 17, 2025, after Mr. Rodriquez had moved to California and cut off contact with you, you sent him an email from malloryleon2012@yahoo.com, didn't you?"
+Q5: "In that December 17, 2025 email, you wrote the exact words: 'I hate that I've had to make the moves I have made. I never wanted any of this.' Those are your exact words, aren't they?"
+Q6: "And in that very same email, you explained why you made those moves—you wrote: 'You cut me off like I was nothing. Like we never shared anything real.' Correct?"
+Q7: "Even though you claim in this courtroom to have been afraid of Mr. Rodriquez, you wrote in that same December 17, 2025 email: 'Crazy thing is no matter how far you go I still would go out of my way to help you if ever you reached out and needed it.' Didn't you write that?"
+
+Module 3 — Confrontation with Defendant's TPO & March/May 2026 Violations (Defense Exhibits B & C):
+Q8: "Mr. Rodriquez never replied to your December 17, 2025 email, did he?"
+Q9: "In fact, Mr. Rodriquez had to obtain a Temporary Protective Order (TPO) against you to stop you from contacting and tracking him, correct?"
+Q10: "Despite that TPO, in March 2026 you sent text messages to Mr. Rodriquez and contacted third parties to try to find out his location and whereabouts, correct?"
+Q11: "And on May 1, 2026, you again emailed Mr. Rodriquez from malloryleon2012@yahoo.com with the subject line 'You got mail' trying to get him to respond to you, correct?"
+
+PART B: CROSS-EXAMINATION OF INVESTIGATING DEPUTY (LCSO REPORT 25LY04046)
+
+Q1: "Deputy, you were not present during the alleged incident, and you never personally witnessed Mr. Rodriquez touch the complaining witness at any time, correct?"
+Q2: "Your contact at the scene was recorded on Body-Worn Camera under Report 25LY04046, and that objective video recording—rather than a summary report—is the best evidence of what was said and observed, correct?"
+Q3: "When you prepared your Probable Cause sheet (LYDA00005 pages 00008-00009), you were never shown Ms. Leon's December 17, 2025 email admitting 'I hate that I've had to make the moves I have made... You cut me off like I was nothing,' nor were you aware that Mr. Rodriquez had to obtain a Temporary Protective Order against her which she violated in March and May 2026, correct?"
