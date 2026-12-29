@@ -489,20 +489,31 @@ export function createNoirCharacter(options: {
     pelvis.add(coatRightTail);
   }
 
-  // Satchel Strap for Player Advocate
+  // Satchel Strap / Splinter Cell Tactical Ops Harness + Tri-Focal Goggles
   if (preset === 'player') {
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.58, 0.27), leatherMat);
-    strap.position.set(0.02, 0.31, 0.01);
-    strap.rotation.z = 0.62;
-    torso.add(strap);
+    const vestMat = new THREE.MeshPhongMaterial({
+      color: 0x11151d,
+      specular: 0x3b485e,
+      shininess: 32
+    });
+    const armorPlate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.27), vestMat);
+    armorPlate.position.set(0, 0.33, 0.01);
+    armorPlate.castShadow = true;
+    torso.add(armorPlate);
 
-    // Upturned PS2 detective trenchcoat collar
-    const trenchCollar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.125, 0.09, 10, 1, true, Math.PI * 0.25, Math.PI * 1.5),
-      coatMat
-    );
-    trenchCollar.position.set(0, 0.57, -0.01);
-    torso.add(trenchCollar);
+    // Tactical chest harness straps & OPSAT wrist computer
+    [-0.1, 0.1].forEach((sx) => {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.42, 0.28), leatherMat);
+      strap.position.set(sx, 0.32, 0.01);
+      torso.add(strap);
+    });
+
+    // Utility belt pouches
+    [-0.15, 0.15].forEach((px) => {
+      const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.08), vestMat);
+      pouch.position.set(px, 0.06, 0.13);
+      torso.add(pouch);
+    });
   }
 
   // 3. Articulated Shoulders, Elbows & Tapered PS2 Hands
@@ -695,8 +706,32 @@ export function createNoirCharacter(options: {
   rightBrow.rotation.z = preset === 'prosecutor' ? 0.10 : -0.04;
   head.add(rightBrow);
 
-  // Optional Noir Wire-Rim / Tactical Glasses
-  if (showGlasses) {
+  // Optional Noir Wire-Rim / Tactical Glasses / Splinter Cell Tri-Focal Goggles
+  if (preset === 'player') {
+    const goggleFrameMat = new THREE.MeshPhongMaterial({ color: 0x0f141c, specular: 0x475569, shininess: 60 });
+    const goggleBand = new THREE.Mesh(new THREE.CylinderGeometry(0.146, 0.146, 0.036, 14), goggleFrameMat);
+    goggleBand.position.set(0, 0.024, 0);
+    head.add(goggleBand);
+
+    const lensMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+    const triPositions: [number, number, number][] = [
+      [-0.044, 0.019, 0.145],
+      [0.044, 0.019, 0.145],
+      [0.0, 0.046, 0.142]
+    ];
+    triPositions.forEach(([lx, ly, lz]) => {
+      const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.024, 8), goggleFrameMat);
+      housing.rotation.x = Math.PI / 2;
+      housing.position.set(lx, ly, lz - 0.008);
+      head.add(housing);
+
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.01, 8), lensMat);
+      lens.rotation.x = Math.PI / 2;
+      lens.position.set(lx, ly, lz + 0.004);
+      lens.name = 'trifocal_lens';
+      head.add(lens);
+    });
+  } else if (showGlasses) {
     const isTactical = preset === 'vault_guard' || preset === 'boss_vault';
     const frameMat = new THREE.MeshPhongMaterial({
       color: isTactical ? 0x111827 : 0xd4aa63,
@@ -1471,6 +1506,129 @@ export function createPuzzleTerminal(
 
   attachContactShadow(group, shadowTex, 1.4);
   return { group, statusLed, doorGroup, wheel };
+}
+
+/**
+ * Splinter Cell Wall/Ceiling Security Camera with sweeping FOV cone.
+ */
+export function createSecurityCamera(): {
+  group: THREE.Group;
+  headGroup: THREE.Group;
+  cone: THREE.Mesh;
+  led: THREE.Mesh;
+} {
+  const group = new THREE.Group();
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.4, metalness: 0.8 });
+
+  const mount = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.28), metalMat);
+  group.add(mount);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, -0.08, 0.18);
+  group.add(headGroup);
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.36), metalMat);
+  headGroup.add(body);
+
+  const led = new THREE.Mesh(
+    new THREE.SphereGeometry(0.035, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xef4444 })
+  );
+  led.position.set(0, 0.04, 0.19);
+  headGroup.add(led);
+
+  const coneGeo = new THREE.ConeGeometry(2.2, 5.2, 14, 1, true);
+  coneGeo.translate(0, -2.6, 0);
+  coneGeo.rotateX(-Math.PI / 2 + 0.48);
+  const cone = new THREE.Mesh(
+    coneGeo,
+    new THREE.MeshBasicMaterial({
+      color: 0xef4444,
+      transparent: true,
+      opacity: 0.11,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    })
+  );
+  headGroup.add(cone);
+
+  return { group, headGroup, cone, led };
+}
+
+/**
+ * Tactical Stealth Cover Crate stack for Splinter Cell line-of-sight breaks.
+ */
+export function createCoverCrateStack(shadowTex: THREE.Texture): THREE.Group {
+  const group = new THREE.Group();
+  const crateMat = new THREE.MeshStandardMaterial({ color: 0x262d38, roughness: 0.72, metalness: 0.22 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x141820, roughness: 0.6, metalness: 0.5 });
+
+  const c1 = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.15, 1.35), crateMat);
+  c1.position.y = 0.575;
+  c1.castShadow = true;
+  c1.receiveShadow = true;
+  group.add(c1);
+
+  const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.95), trimMat);
+  c2.position.set(0.15, 1.575, -0.1);
+  c2.rotation.y = 0.22;
+  c2.castShadow = true;
+  group.add(c2);
+
+  attachContactShadow(group, shadowTex, 1.2);
+  return group;
+}
+
+/**
+ * Interactive Shadow Hiding Booth / Locker for Splinter Cell cover.
+ */
+export function createHideSpot(isVault = false, shadowTex: THREE.Texture): THREE.Group {
+  const group = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: isVault ? 0x1e2636 : 0x171c24,
+    roughness: 0.65,
+    metalness: 0.45
+  });
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.12, 1.45), frameMat);
+  roof.position.y = 2.15;
+  group.add(roof);
+
+  [-0.66, 0.66].forEach((sx) => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.15, 1.45), frameMat);
+    wall.position.set(sx, 1.075, 0);
+    wall.castShadow = true;
+    group.add(wall);
+  });
+
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.15, 0.12), frameMat);
+  back.position.set(0, 1.075, -0.66);
+  group.add(back);
+
+  const marker = new THREE.Mesh(
+    new THREE.RingGeometry(0.32, 0.44, 16),
+    new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+  );
+  marker.rotation.x = -Math.PI / 2;
+  marker.position.y = 0.03;
+  group.add(marker);
+
+  attachContactShadow(group, shadowTex, 1.05);
+  return group;
+}
+
+/**
+ * Glowing Tactical Checkpoint Pad.
+ */
+export function createCheckpointBeacon(): { group: THREE.Group; ring: THREE.Mesh } {
+  const group = new THREE.Group();
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.55, 0.72, 24),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.04;
+  group.add(ring);
+  return { group, ring };
 }
 
 /**

@@ -58,6 +58,7 @@ interface BottomControlDockProps {
   onTossCoin: () => void;
   senseActive: boolean;
   onToggleSense: () => void;
+  onResetProgress: () => void;
 }
 
 export function BottomControlDock({
@@ -91,7 +92,8 @@ export function BottomControlDock({
   coinReady,
   onTossCoin,
   senseActive,
-  onToggleSense
+  onToggleSense,
+  onResetProgress
 }: BottomControlDockProps) {
   return (
     <div
@@ -154,10 +156,10 @@ export function BottomControlDock({
               ? 'bg-violet-600 text-white border-violet-400'
               : 'bg-[#161c28] text-slate-200 border-slate-700 hover:border-violet-400/60'
           }`}
-          title="Toggle UV Forensic Blacklight (V)"
+          title="Toggle Forensic UV Tri-Focal Goggles (V / Y)"
         >
           <ScanEye className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{uvActive ? 'UV Active' : 'UV Scan'}</span>
+          <span>{uvActive ? 'NV/UV Active' : 'UV Goggles'}</span>
         </button>
 
         <button
@@ -216,10 +218,10 @@ export function BottomControlDock({
               ? 'bg-amber-400 text-[#0c0f16] border-amber-300'
               : 'bg-[#161c28] text-slate-200 border-slate-700 hover:border-amber-400/60'
           }`}
-          title="Toggle Flashlight for Dark Areas (F)"
+          title="Toggle Tactical Mag-Lite (F / LT)"
         >
           <Flashlight className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{flashlightActive ? 'Light On' : 'Flashlight [F]'}</span>
+          <span>{flashlightActive ? 'Mag-Lite On' : 'Mag-Lite [F]'}</span>
         </button>
 
         <button
@@ -231,10 +233,10 @@ export function BottomControlDock({
               ? 'bg-[#1a162a] text-violet-200 border-violet-500/50 hover:border-violet-400'
               : 'bg-[#131722] text-slate-500 border-slate-800 opacity-60'
           }`}
-          title="UV Strobe Flash — Stun Patrolling Enemies (⌘ Command)"
+          title="EMP / UV Strobe — Disrupt Cameras & Stun Guards (⌘ Cmd / RB)"
         >
           <Zap className="w-3.5 h-3.5 text-violet-400" aria-hidden="true" />
-          <span>{strobeReady ? 'Strobe [⌘]' : 'Recharging'}</span>
+          <span>{strobeReady ? 'EMP Strobe [⌘]' : 'Recharging'}</span>
         </button>
 
         <button
@@ -246,10 +248,10 @@ export function BottomControlDock({
               ? 'bg-[#161c28] text-amber-200 border-amber-500/40 hover:border-amber-400'
               : 'bg-[#131722] text-slate-500 border-slate-800 opacity-60'
           }`}
-          title="Toss Distraction Coin to Lure Enemies (G)"
+          title="Toss Subpoena Brass Coin Decoy to Lure Guards (G / X)"
         >
           <Coins className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-          <span>{coinReady ? 'Lure [G]' : 'Cooldown'}</span>
+          <span>{coinReady ? 'Coin Decoy [G]' : 'Cooldown'}</span>
         </button>
 
         <button
@@ -260,10 +262,10 @@ export function BottomControlDock({
               ? 'bg-sky-500 text-[#07111a] border-sky-300'
               : 'bg-[#161c28] text-slate-200 border-slate-700 hover:border-sky-400/60'
           }`}
-          title="Detective Sense — Highlight Patrol Cones (X)"
+          title="OPSAT Sonar — Highlight Patrol Cones (X / LB)"
         >
           <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{senseActive ? 'Sense On' : 'Sense [X]'}</span>
+          <span>{senseActive ? 'OPSAT On' : 'OPSAT [X]'}</span>
         </button>
 
         <button
@@ -376,6 +378,14 @@ export function BottomControlDock({
             className="p-1.5 text-slate-300 bg-[#161c28] hover:text-amber-300 border border-slate-700 rounded cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onResetProgress}
+            title="Reset Stage Enemies & Puzzles"
+            className="px-2 py-1 text-[11px] font-medium text-rose-300 bg-[#161c28] hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/50 rounded cursor-pointer"
+          >
+            Reset
           </button>
           <button
             type="button"

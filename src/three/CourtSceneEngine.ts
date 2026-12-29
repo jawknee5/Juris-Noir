@@ -17,15 +17,19 @@ import {
   CharacterRolePreset,
   attachContactShadow,
   createChandelier,
+  createCheckpointBeacon,
   createClueBoard,
+  createCoverCrateStack,
   createEvidenceStation,
   createFilingCabinet,
   createFireEscape,
+  createHideSpot,
   createJudgesBench,
   createMarbleColumn,
   createNoirCharacter,
   createNoirSedan,
   createPuzzleTerminal,
+  createSecurityCamera,
   createStreetLamp,
   createVisionCone,
   createVolumetricCone
@@ -48,7 +52,7 @@ export type PerspectiveMode = 'third_person' | 'first_person';
 export type StealthStatus = 'HIDDEN' | 'CAUTION' | 'SPOTTED';
 
 interface InteractiveTarget {
-  type: 'evidence' | 'npc' | 'clue' | 'puzzle' | 'boss';
+  type: 'evidence' | 'npc' | 'clue' | 'puzzle' | 'boss' | 'hide';
   id: string;
   label: string;
   worldPos: THREE.Vector3;
@@ -63,6 +67,14 @@ interface InteractiveTarget {
   puzzleDoor?: THREE.Group;
   puzzleLed?: THREE.Mesh;
   puzzleWheel?: THREE.Mesh;
+}
+
+export interface MinimapSnapshot {
+  player: { x: number; z: number; yaw: number };
+  enemies: { x: number; z: number; state: 'PATROL' | 'SUSPICIOUS' | 'HUNT'; ko: boolean }[];
+  hideSpots: { x: number; z: number }[];
+  checkpoints: { x: number; z: number; reached: boolean }[];
+  objectives: { x: number; z: number; kind: 'clue' | 'puzzle' | 'boss' | 'evidence' }[];
 }
 
 interface AnimatedCharacterEntry {
@@ -89,6 +101,17 @@ interface PatrolEnemyInstance {
   investigateTimer: number;
   alertCooldown: number;
   walkPhase: number;
+  aiState: 'PATROL' | 'SUSPICIOUS' | 'HUNT';
+}
+
+interface SecurityCameraInstance {
+  group: THREE.Group;
+  headGroup: THREE.Group;
+  cone: THREE.Mesh;
+  led: THREE.Mesh;
+  baseYaw: number;
+  phase: number;
+  disabledTimer: number;
 }
 
 interface AABB {
@@ -141,6 +164,13 @@ export class CourtSceneEngine {
   private stamina = 100;
   private suspicion = 0;
   private stealthStatus: StealthStatus = 'HIDDEN';
+  private lightExposure = 20;
+  private lightZones: { x: number; z: number; radius: number }[] = [];
+  private securityCameras: SecurityCameraInstance[] = [];
+  private isHiddenInCover = false;
+  private activeHideSpotPos: THREE.Vector3 | null = null;
+  private checkpoints: { id: string; x: number; z: number; reached: boolean; ring: THREE.Mesh }[] = [];
+  private lastCheckpointPos = new THREE.Vector3(0, 0, 6.4);
   private coinCooldown = 0;
   private lureRing: THREE.Mesh | null = null;
   private lureTimer = 0;
@@ -156,6 +186,7 @@ export class CourtSceneEngine {
 
   // Collision, Characters, Enemies & Raycasting
   private colliders: AABB[] = [];
+  private gateCollider: AABB | null = null;
   private interactives: InteractiveTarget[] = [];
   private characterRigs: AnimatedCharacterEntry[] = [];
   private patrolEnemies: PatrolEnemyInstance[] = [];
@@ -186,6 +217,9 @@ export class CourtSceneEngine {
   private onInteractBoss: (bossId: string) => void;
   private onEnemyAlert: (enemyName: string) => void;
   private onSilentTakedown: (enemyName: string) => void;
+  private onToggleUvFromGamepad: () => void;
+  private onToggleDossierFromGamepad: () => void;
+  private onCheckpointReached: (label: string) => void;
   private onPlayerStateHud: (state: {
     crouching: boolean;
     sprinting: boolean;
@@ -193,12 +227,21 @@ export class CourtSceneEngine {
     flashlightActive: boolean;
     coinReady: boolean;
     senseActive: boolean;
+    hiddenInCover: boolean;
     stamina: number;
     suspicion: number;
     stealthStatus: StealthStatus;
+    lightExposure: number;
     nearestAction: string | null;
     perspective: PerspectiveMode;
+    gamepadConnected: boolean;
+    minimap: MinimapSnapshot;
   }) => void;
+  private prevGamepadButtons: boolean[] = [];
+  private gamepadConnected = false;
+  private gamepadMove = { x: 0, z: 0 };
+  private gamepadLook = { x: 0, y: 0 };
+  private gamepadSprint = false;
   private onHoverLabel: (label: string | null) => void;
   private onContextLostState: (lost: boolean) => void;
   private onFootstep?: (level: LevelId, sprinting: boolean, crouching: boolean) => void;
@@ -244,6 +287,9 @@ export class CourtSceneEngine {
       onInteractBoss?: (bossId: string) => void;
       onEnemyAlert?: (enemyName: string) => void;
       onSilentTakedown?: (enemyName: string) => void;
+      onToggleUvFromGamepad?: () => void;
+      onToggleDossierFromGamepad?: () => void;
+      onCheckpointReached?: (label: string) => void;
       onPlayerStateHud?: (state: {
         crouching: boolean;
         sprinting: boolean;
@@ -251,11 +297,15 @@ export class CourtSceneEngine {
         flashlightActive: boolean;
         coinReady: boolean;
         senseActive: boolean;
+        hiddenInCover: boolean;
         stamina: number;
         suspicion: number;
         stealthStatus: StealthStatus;
+        lightExposure: number;
         nearestAction: string | null;
         perspective: PerspectiveMode;
+        gamepadConnected: boolean;
+        minimap: MinimapSnapshot;
       }) => void;
       onHoverLabel: (label: string | null) => void;
       onContextLostState: (lost: boolean) => void;
@@ -276,6 +326,9 @@ export class CourtSceneEngine {
     this.onInteractBoss = options.onInteractBoss ?? (() => {});
     this.onEnemyAlert = options.onEnemyAlert ?? (() => {});
     this.onSilentTakedown = options.onSilentTakedown ?? (() => {});
+    this.onToggleUvFromGamepad = options.onToggleUvFromGamepad ?? (() => {});
+    this.onToggleDossierFromGamepad = options.onToggleDossierFromGamepad ?? (() => {});
+    this.onCheckpointReached = options.onCheckpointReached ?? (() => {});
     this.onPlayerStateHud = options.onPlayerStateHud ?? (() => {});
     this.onHoverLabel = options.onHoverLabel;
     this.onContextLostState = options.onContextLostState;
@@ -355,7 +408,13 @@ export class CourtSceneEngine {
     this.interactives = [];
     this.characterRigs = [];
     this.patrolEnemies = [];
+    this.securityCameras = [];
+    this.lightZones = [];
+    this.checkpoints = [];
+    this.isHiddenInCover = false;
+    this.activeHideSpotPos = null;
     this.colliders = [];
+    this.gateCollider = null;
     this.rainPoints = null;
     this.steamPoints = null;
     this.uvSpotLight = null;
@@ -449,6 +508,27 @@ export class CourtSceneEngine {
   }
 
   private emitHudState(sprinting: boolean) {
+    const minimap: MinimapSnapshot = {
+      player: { x: this.playerPos.x, z: this.playerPos.z, yaw: this.playerFacingYaw },
+      enemies: this.patrolEnemies.map((e) => ({
+        x: e.group.position.x,
+        z: e.group.position.z,
+        state: e.aiState,
+        ko: e.knockedOutRemaining > 0
+      })),
+      hideSpots: this.interactives
+        .filter((i) => i.type === 'hide')
+        .map((i) => ({ x: i.worldPos.x, z: i.worldPos.z })),
+      checkpoints: this.checkpoints.map((c) => ({ x: c.x, z: c.z, reached: c.reached })),
+      objectives: this.interactives
+        .filter((i) => i.type === 'clue' || i.type === 'puzzle' || i.type === 'boss' || i.type === 'evidence')
+        .map((i) => ({
+          x: i.worldPos.x,
+          z: i.worldPos.z,
+          kind: i.type as 'clue' | 'puzzle' | 'boss' | 'evidence'
+        }))
+    };
+
     this.onPlayerStateHud({
       crouching: this.isCrouching,
       sprinting,
@@ -456,12 +536,69 @@ export class CourtSceneEngine {
       flashlightActive: this.flashlightActive,
       coinReady: this.coinCooldown <= 0,
       senseActive: this.detectiveSenseTimer > 0,
+      hiddenInCover: this.isHiddenInCover,
       stamina: Math.round(this.stamina),
       suspicion: Math.round(this.suspicion),
       stealthStatus: this.stealthStatus,
+      lightExposure: Math.round(this.lightExposure),
       nearestAction: this.nearestPrompt,
-      perspective: this.perspectiveMode
+      perspective: this.perspectiveMode,
+      gamepadConnected: this.gamepadConnected,
+      minimap
     });
+  }
+
+  private pollXboxGamepad() {
+    if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+    const pads = navigator.getGamepads();
+    const pad = Array.from(pads).find((p) => p && p.connected) ?? null;
+
+    if (!pad) {
+      if (this.gamepadConnected) {
+        this.gamepadConnected = false;
+        this.gamepadMove = { x: 0, z: 0 };
+        this.gamepadLook = { x: 0, y: 0 };
+        this.gamepadSprint = false;
+        this.emitHudState(false);
+      }
+      return;
+    }
+
+    if (!this.gamepadConnected) {
+      this.gamepadConnected = true;
+      this.emitHudState(false);
+    }
+
+    const deadzone = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82);
+    this.gamepadMove.x = deadzone(pad.axes[0] ?? 0);
+    this.gamepadMove.z = -deadzone(pad.axes[1] ?? 0);
+    this.gamepadLook.x = -deadzone(pad.axes[2] ?? 0);
+    this.gamepadLook.y = -deadzone(pad.axes[3] ?? 0);
+    this.gamepadSprint = (pad.buttons[7]?.value ?? 0) > 0.35;
+
+    const justPressed = (idx: number) =>
+      Boolean(pad.buttons[idx]?.pressed) && !this.prevGamepadButtons[idx];
+
+    if (!this.activeShot) {
+      if (justPressed(0)) this.interactNearest(); // A = Interact / Takedown
+      if (justPressed(1) && this.dashCooldown <= 0 && this.stamina >= 25) {
+        // B = Dodge Roll
+        this.dashTimer = 0.24;
+        this.dashCooldown = 1.1;
+        this.stamina = Math.max(0, this.stamina - 25);
+      }
+      if (justPressed(2)) this.tossDistractionCoin(); // X = Coin Lure
+      if (justPressed(3)) this.onToggleUvFromGamepad(); // Y = UV Scan
+      if (justPressed(4)) this.toggleDetectiveSense(); // LB = Detective Sense
+      if (justPressed(5)) this.triggerUvStrobe(); // RB = UV Strobe Stun
+      if (justPressed(6)) this.toggleFlashlight(); // LT = Flashlight
+      if (justPressed(8)) this.resetCameraView(); // View/Back = Reset Cam
+      if (justPressed(9)) this.onToggleDossierFromGamepad(); // Menu/Start = Dossier
+      if (justPressed(10)) this.isCrouching = !this.isCrouching; // L3 = Crouch
+      if (justPressed(11)) this.toggleCameraPerspective(); // R3 = 3rd/1st Cam
+    }
+
+    this.prevGamepadButtons = pad.buttons.map((b) => Boolean(b.pressed));
   }
 
   public triggerUvStrobe() {
@@ -477,10 +614,23 @@ export class CourtSceneEngine {
         en.stunRemaining = 4.8;
       }
     });
+    // EMP / UV Strobe also temporarily shorts out nearby security cameras!
+    this.securityCameras.forEach((cam) => {
+      if (cam.group.position.distanceTo(this.playerPos) < 8.5) {
+        cam.disabledTimer = 8.0;
+      }
+    });
   }
 
   public interactNearest() {
     if (this.activeShot) return;
+
+    if (this.isHiddenInCover) {
+      this.isHiddenInCover = false;
+      this.activeHideSpotPos = null;
+      this.emitHudState(false);
+      return;
+    }
 
     // Priority 1: Silent Takedown on nearby unaware or stunned enemy
     for (const en of this.patrolEnemies) {
@@ -519,6 +669,19 @@ export class CourtSceneEngine {
     else if (type === 'clue') this.onInteractClue(id);
     else if (type === 'puzzle') this.onInteractPuzzle(id);
     else if (type === 'boss') this.onInteractBoss(id);
+    else if (type === 'hide') {
+      const target = this.interactives.find((i) => i.id === id);
+      if (target) {
+        this.isHiddenInCover = !this.isHiddenInCover;
+        this.activeHideSpotPos = this.isHiddenInCover ? target.worldPos.clone() : null;
+        if (this.isHiddenInCover) {
+          this.isCrouching = true;
+          this.flashlightActive = false;
+          if (this.flashlightSpot) this.flashlightSpot.intensity = 0;
+        }
+        this.emitHudState(false);
+      }
+    }
   }
 
   public syncProgressionFlags(flags: {
@@ -541,6 +704,10 @@ export class CourtSceneEngine {
         if (item.puzzleDoor) {
           if (this.currentLevel === 1) {
             item.puzzleDoor.position.x = solved ? -2.2 : 0;
+            if (solved && this.gateCollider) {
+              this.colliders = this.colliders.filter((c) => c !== this.gateCollider);
+              this.gateCollider = null;
+            }
           } else {
             item.puzzleDoor.rotation.y = solved ? -1.1 : 0;
             item.puzzleDoor.position.set(solved ? -0.55 : 0, 0, solved ? 0.45 : 0);
@@ -548,6 +715,18 @@ export class CourtSceneEngine {
         }
       }
     });
+  }
+
+  public resetStageState() {
+    this.suspicion = 0;
+    this.stealthStatus = 'HIDDEN';
+    this.stamina = 100;
+    this.isHiddenInCover = false;
+    this.activeHideSpotPos = null;
+    this.playerPos.copy(this.lastCheckpointPos);
+    this.playerFacingYaw = Math.PI;
+    this.buildLevel(this.currentLevel);
+    this.emitHudState(false);
   }
 
   private registerCharacterRig(
@@ -723,6 +902,15 @@ export class CourtSceneEngine {
     if (this.uvSpotLight) {
       this.uvSpotLight.intensity = active ? 7.5 : 0;
     }
+    if (this.playerGroup) {
+      this.playerGroup.traverse((child) => {
+        if (child.name === 'trifocal_lens') {
+          ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(
+            active ? 0xa855f7 : 0x22c55e
+          );
+        }
+      });
+    }
     this.interactives.forEach((item) => {
       if (item.type === 'evidence' && item.folio && item.evidence) {
         const mesh = item.folio as THREE.Mesh;
@@ -765,15 +953,16 @@ export class CourtSceneEngine {
     this.clearLevelGroup();
 
     this.playerPos.set(0, 0, level === 3 ? 5.6 : 6.4);
+    this.lastCheckpointPos.copy(this.playerPos);
     this.playerFacingYaw = Math.PI;
     this.yaw = 0;
     this.pitch = -0.18;
     this.isCrouching = false;
 
-    // Spawn Visible Late-2000s PS2/GC Player Advocate Avatar
+    // Spawn Visible Late-2000s Splinter Cell Tactical Operative Avatar
     this.playerGroup = createNoirCharacter({
-      coatColor: 0x262d3d,
-      accentColor: 0xd4a359,
+      coatColor: 0x161b24,
+      accentColor: 0x22c55e,
       rolePreset: 'player',
       hairStyle: 'tousled',
       shadowTex: this.shadowTex
@@ -899,27 +1088,73 @@ export class CourtSceneEngine {
       metalness: 0.05
     });
 
-    const leftBuilding = new THREE.Mesh(new THREE.BoxGeometry(6, 9.5, 28), brickMat);
-    leftBuilding.position.set(-10.8, 4.75, -5);
-    leftBuilding.castShadow = true;
-    leftBuilding.receiveShadow = true;
-    this.levelGroup.add(leftBuilding);
+    if (this.practiceArea === 'criminal') {
+      // Outdoor Trailhead / Dry Creek Embankment (CA) or Rural Fernley Perimeter (NV)
+      const earthMat = new THREE.MeshStandardMaterial({ color: 0x26211c, roughness: 0.92, metalness: 0.02 });
+      const creekBed = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.08, 36), earthMat);
+      creekBed.position.set(-5.2, 0.04, -4);
+      creekBed.receiveShadow = true;
+      this.levelGroup.add(creekBed);
 
-    const rightBuilding = new THREE.Mesh(new THREE.BoxGeometry(6, 9.5, 28), brickMat);
-    rightBuilding.position.set(10.8, 4.75, -5);
-    rightBuilding.castShadow = true;
-    rightBuilding.receiveShadow = true;
-    this.levelGroup.add(rightBuilding);
+      const postMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.85 });
+      [-7.8, 7.8].forEach((fx) => {
+        for (let fz = -10; fz <= 6; fz += 4) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.35, 6), postMat);
+          post.position.set(fx, 0.675, fz);
+          post.castShadow = true;
+          this.levelGroup.add(post);
+        }
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 18), postMat);
+        rail.position.set(fx, 1.05, -2);
+        this.levelGroup.add(rail);
+      });
 
-    // Fire Escape Stairs on Brick Walls (Late-2000s PS2 Urban Noir)
-    const fireEscLeft = createFireEscape();
-    fireEscLeft.position.set(-7.6, 0, -2.5);
-    this.levelGroup.add(fireEscLeft);
+      // Low-poly PS2 Pine / Brush Silhouettes flanking the trailhead
+      const foliageMat = new THREE.MeshPhongMaterial({ color: 0x16261c, shininess: 6 });
+      const trunkMat = new THREE.MeshPhongMaterial({ color: 0x2b1d14, shininess: 4 });
+      [
+        [-9.6, -8],
+        [-10.2, 0],
+        [9.6, -10],
+        [10.1, -2],
+        [-9.5, 5]
+      ].forEach(([tx, tz]) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 2.2, 6), trunkMat);
+        trunk.position.set(tx, 1.1, tz);
+        this.levelGroup.add(trunk);
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(1.45, 3.8, 7), foliageMat);
+        crown.position.set(tx, 3.6, tz);
+        this.levelGroup.add(crown);
+      });
 
-    const fireEscRight = createFireEscape();
-    fireEscRight.position.set(7.6, 0, -6.5);
-    fireEscRight.rotation.y = Math.PI;
-    this.levelGroup.add(fireEscRight);
+      // Substation / Trailhead Brick Outpost on left flank for Neon Sign mount
+      const outpost = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.8, 8), brickMat);
+      outpost.position.set(-9.5, 2.4, -3.5);
+      outpost.castShadow = true;
+      this.levelGroup.add(outpost);
+    } else {
+      const leftBuilding = new THREE.Mesh(new THREE.BoxGeometry(6, 9.5, 28), brickMat);
+      leftBuilding.position.set(-10.8, 4.75, -5);
+      leftBuilding.castShadow = true;
+      leftBuilding.receiveShadow = true;
+      this.levelGroup.add(leftBuilding);
+
+      const rightBuilding = new THREE.Mesh(new THREE.BoxGeometry(6, 9.5, 28), brickMat);
+      rightBuilding.position.set(10.8, 4.75, -5);
+      rightBuilding.castShadow = true;
+      rightBuilding.receiveShadow = true;
+      this.levelGroup.add(rightBuilding);
+
+      // Fire Escape Stairs on Brick Walls (Late-2000s PS2 Urban Noir)
+      const fireEscLeft = createFireEscape();
+      fireEscLeft.position.set(-7.6, 0, -2.5);
+      this.levelGroup.add(fireEscLeft);
+
+      const fireEscRight = createFireEscape();
+      fireEscRight.position.set(7.6, 0, -6.5);
+      fireEscRight.rotation.y = Math.PI;
+      this.levelGroup.add(fireEscRight);
+    }
 
     // Parked Noir Sedan / Patrol Cruiser
     const sedan = createNoirSedan(this.shadowTex, this.practiceArea === 'criminal');
@@ -973,10 +1208,12 @@ export class CourtSceneEngine {
     sign1Light.position.set(-6.5, 3.4, -3.5);
     this.levelGroup.add(sign1Light);
 
-    // Streetlamps + Volumetric Cones
+    // Expanded Streetlamps + Volumetric Cones + Light Zones for Shadow-Stealth Meter
     [
-      [-6.3, 2.5],
-      [6.3, -6.5]
+      [-6.3, 4.5],
+      [6.3, -1.5],
+      [-6.3, -8.5],
+      [6.3, -12.0]
     ].forEach(([x, z]) => {
       const lamp = createStreetLamp(this.shadowTex);
       lamp.position.set(x, 0, z);
@@ -991,6 +1228,59 @@ export class CourtSceneEngine {
       const cone = createVolumetricCone(0xffc97a, 3.5, 1.45, 0.11);
       cone.position.set(lx, 1.8, z);
       this.levelGroup.add(cone);
+
+      this.lightZones.push({ x: lx, z, radius: 3.1 });
+    });
+
+    // Tactical Stealth Cover Crate Stacks & Wall-Mounted Security Camera
+    [
+      [-3.4, 2.2],
+      [2.8, -0.8],
+      [-3.6, -4.4]
+    ].forEach(([cx, cz]) => {
+      const crates = createCoverCrateStack(this.shadowTex);
+      crates.position.set(cx, 0, cz);
+      this.levelGroup.add(crates);
+      this.colliders.push({ minX: cx - 0.7, maxX: cx + 0.7, minZ: cz - 0.7, maxZ: cz + 0.7 });
+    });
+
+    const cam1 = createSecurityCamera();
+    cam1.group.position.set(-7.3, 3.3, -5.2);
+    this.levelGroup.add(cam1.group);
+    this.securityCameras.push({ ...cam1, baseYaw: Math.PI / 2, phase: 0.4, disabledTimer: 0 });
+
+    // Hiding Booths / Shadow Lockers + Stage 1 Checkpoints
+    [
+      [-5.8, 3.8],
+      [5.8, -3.2]
+    ].forEach(([hx, hz], idx) => {
+      const booth = createHideSpot(false, this.shadowTex);
+      booth.position.set(hx, 0, hz);
+      booth.rotation.y = hx < 0 ? Math.PI / 2 : -Math.PI / 2;
+      const label = 'Hide in Shadow Booth [Space]';
+      booth.traverse((c) => {
+        c.userData.interactType = 'hide';
+        c.userData.interactId = `s1-hide-${idx}`;
+        c.userData.interactLabel = label;
+      });
+      this.levelGroup.add(booth);
+      this.interactives.push({
+        type: 'hide',
+        id: `s1-hide-${idx}`,
+        label,
+        worldPos: new THREE.Vector3(hx, 0, hz),
+        mesh: booth
+      });
+    });
+
+    [
+      [0, -2.5],
+      [0, -6.8]
+    ].forEach(([cpx, cpz], idx) => {
+      const { group, ring } = createCheckpointBeacon();
+      group.position.set(cpx, 0, cpz);
+      this.levelGroup.add(group);
+      this.checkpoints.push({ id: `s1-cp-${idx}`, x: cpx, z: cpz, reached: false, ring });
     });
 
     // Alley Dumpster
@@ -1096,11 +1386,62 @@ export class CourtSceneEngine {
       });
     });
 
-    // Vault Volumetric Overhead Spot Shafts
+    // Vault Volumetric Overhead Spot Shafts & Light Zones
     [-3.2, 3.2].forEach((x) => {
       const shaft = createVolumetricCone(0x60a5fa, 4.8, 1.7, 0.08);
       shaft.position.set(x, 2.4, -2.5);
       this.levelGroup.add(shaft);
+      this.lightZones.push({ x, z: -2.5, radius: 2.8 });
+    });
+
+    // Vault Stealth Cover Crates & Security Cameras
+    [
+      [-3.5, 1.4],
+      [3.5, 1.4]
+    ].forEach(([cx, cz]) => {
+      const crates = createCoverCrateStack(this.shadowTex);
+      crates.position.set(cx, 0, cz);
+      this.levelGroup.add(crates);
+      this.colliders.push({ minX: cx - 0.7, maxX: cx + 0.7, minZ: cz - 0.7, maxZ: cz + 0.7 });
+    });
+
+    const vCam = createSecurityCamera();
+    vCam.group.position.set(0, 3.8, -8.8);
+    this.levelGroup.add(vCam.group);
+    this.securityCameras.push({ ...vCam, baseYaw: 0, phase: 1.1, disabledTimer: 0 });
+
+    // Vault Hiding Alcoves & Stage 2 Checkpoints
+    [
+      [-7.2, -3.0],
+      [7.2, -3.0]
+    ].forEach(([hx, hz], idx) => {
+      const booth = createHideSpot(true, this.shadowTex);
+      booth.position.set(hx, 0, hz);
+      booth.rotation.y = hx < 0 ? Math.PI / 2 : -Math.PI / 2;
+      const label = 'Hide in Archive Alcove [Space]';
+      booth.traverse((c) => {
+        c.userData.interactType = 'hide';
+        c.userData.interactId = `s2-hide-${idx}`;
+        c.userData.interactLabel = label;
+      });
+      this.levelGroup.add(booth);
+      this.interactives.push({
+        type: 'hide',
+        id: `s2-hide-${idx}`,
+        label,
+        worldPos: new THREE.Vector3(hx, 0, hz),
+        mesh: booth
+      });
+    });
+
+    [
+      [0, 0.5],
+      [0, -5.8]
+    ].forEach(([cpx, cpz], idx) => {
+      const { group, ring } = createCheckpointBeacon();
+      group.position.set(cpx, 0, cpz);
+      this.levelGroup.add(group);
+      this.checkpoints.push({ id: `s2-cp-${idx}`, x: cpx, z: cpz, reached: false, ring });
     });
 
     const woodTex = createMahoganyWoodTexture(this.maxAnisotropy);
@@ -1465,6 +1806,15 @@ export class CourtSceneEngine {
         child.userData.interactLabel = label;
       });
       this.levelGroup.add(group);
+      if (puz.level === 1 && !solved) {
+        this.gateCollider = {
+          minX: puz.position[0] - 1.6,
+          maxX: puz.position[0] + 1.6,
+          minZ: puz.position[2] - 0.35,
+          maxZ: puz.position[2] + 0.35
+        };
+        this.colliders.push(this.gateCollider);
+      }
       this.interactives.push({
         type: 'puzzle',
         id: puz.id,
@@ -1506,7 +1856,8 @@ export class CourtSceneEngine {
         investigatePos: null,
         investigateTimer: 0,
         alertCooldown: 0,
-        walkPhase: 0
+        walkPhase: 0,
+        aiState: 'PATROL'
       });
     });
 
@@ -1858,6 +2209,67 @@ export class CourtSceneEngine {
   private animateEnemies(elapsed: number, delta: number, sprinting: boolean) {
     let seenThisFrame = false;
 
+    // 0. Compute Player Shadow/Light Exposure (Splinter Cell Light Meter)
+    if (this.isHiddenInCover && this.activeHideSpotPos) {
+      this.lightExposure = 0;
+      this.suspicion = Math.max(0, this.suspicion - 60 * delta);
+      this.stealthStatus = 'HIDDEN';
+    } else {
+      let rawLight = this.currentLevel === 1 ? 18 : 26;
+      for (const lz of this.lightZones) {
+        const d = Math.hypot(this.playerPos.x - lz.x, this.playerPos.z - lz.z);
+        if (d < lz.radius) {
+          rawLight = Math.max(rawLight, Math.round((1 - d / lz.radius) * 85 + 15));
+        }
+      }
+      if (this.flashlightActive) rawLight = Math.min(100, rawLight + 55);
+      if (this.isCrouching) rawLight = Math.max(8, rawLight - 18);
+      this.lightExposure = THREE.MathUtils.damp(this.lightExposure, rawLight, 8, delta);
+    }
+
+    // Checkpoints activation when player steps on pad
+    this.checkpoints.forEach((cp, idx) => {
+      cp.ring.rotation.z = elapsed * 0.9 + idx;
+      if (!cp.reached && Math.hypot(this.playerPos.x - cp.x, this.playerPos.z - cp.z) < 1.15) {
+        cp.reached = true;
+        this.lastCheckpointPos.set(cp.x, 0, cp.z);
+        (cp.ring.material as THREE.MeshBasicMaterial).color.setHex(0x10b981);
+        this.onCheckpointReached(`Stage ${this.currentLevel} Checkpoint #${idx + 1}`);
+      }
+    });
+
+    // 0b. Update Sweeping Security Cameras
+    this.securityCameras.forEach((cam) => {
+      const coneMat = cam.cone.material as THREE.MeshBasicMaterial;
+      const ledMat = cam.led.material as THREE.MeshBasicMaterial;
+      if (cam.disabledTimer > 0) {
+        cam.disabledTimer -= delta;
+        coneMat.opacity = 0.02;
+        ledMat.color.setHex(0x64748b);
+        return;
+      }
+      ledMat.color.setHex(0xef4444);
+      coneMat.opacity = 0.12;
+      const sweepYaw = cam.baseYaw + Math.sin(elapsed * 0.85 + cam.phase) * 0.72;
+      cam.headGroup.rotation.y = sweepYaw;
+
+      if (!this.activeShot && !this.activeBossPos && !this.isHiddenInCover) {
+        const dx = this.playerPos.x - cam.group.position.x;
+        const dz = this.playerPos.z - cam.group.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 6.0 && dist > 0.2) {
+          const camDirX = Math.sin(sweepYaw);
+          const camDirZ = Math.cos(sweepYaw);
+          const dot = (camDirX * dx + camDirZ * dz) / dist;
+          if (dot > Math.cos(0.42)) {
+            seenThisFrame = true;
+            this.suspicion = Math.min(100, this.suspicion + 58 * delta);
+            coneMat.opacity = 0.28;
+          }
+        }
+      }
+    });
+
     this.patrolEnemies.forEach((en) => {
       if (en.alertCooldown > 0) en.alertCooldown -= delta;
 
@@ -1884,16 +2296,20 @@ export class CourtSceneEngine {
         return;
       }
 
-      // Movement: Investigate coin lure OR follow patrol waypoints
+      // Movement: Investigate coin lure / last-known-position OR follow patrol waypoints
       const targetPt = en.investigatePos
         ? [en.investigatePos.x, 0, en.investigatePos.z]
         : en.config.waypoints[en.waypointIdx];
 
       if (en.investigatePos) {
         en.investigateTimer -= delta;
+        en.aiState = 'SUSPICIOUS';
         if (en.investigateTimer <= 0) {
           en.investigatePos = null;
+          en.aiState = 'PATROL';
         }
+      } else {
+        en.aiState = 'PATROL';
       }
 
       if (targetPt) {
@@ -1908,7 +2324,8 @@ export class CourtSceneEngine {
             en.rig.head.rotation.y = Math.sin(elapsed * 3.5) * 0.45;
           }
         } else {
-          const step = Math.min(dist, en.config.speed * delta);
+          const moveSpd = en.aiState === 'SUSPICIOUS' ? en.config.speed * 1.25 : en.config.speed;
+          const step = Math.min(dist, moveSpd * delta);
           en.group.position.x += (dx / dist) * step;
           en.group.position.z += (dz / dist) * step;
           const desiredYaw = Math.atan2(dx, dz);
@@ -1925,16 +2342,16 @@ export class CourtSceneEngine {
         }
       }
 
-      // Stealth Suspicion & Noise Detection
-      if (!this.activeShot && !this.activeBossPos) {
+      // Splinter Cell Shadow-Scaled Visibility & Sound Detection
+      if (!this.activeShot && !this.activeBossPos && !this.isHiddenInCover) {
         const toPlayerX = this.playerPos.x - en.group.position.x;
         const toPlayerZ = this.playerPos.z - en.group.position.z;
         const distToPlayer = Math.hypot(toPlayerX, toPlayerZ);
-        const lightMult = this.flashlightActive ? 1.35 : 1.0;
-        const effRange = (this.isCrouching ? en.config.visionRange * 0.56 : en.config.visionRange) * lightMult;
+        const shadowFactor = this.lightExposure < 35 ? 0.55 : 0.55 + (this.lightExposure / 100) * 0.7;
+        const effRange = (this.isCrouching ? en.config.visionRange * 0.65 : en.config.visionRange) * shadowFactor;
 
         const coneMat = en.visionCone.material as THREE.MeshBasicMaterial;
-        const heardSprint = sprinting && distToPlayer < 4.2;
+        const heardSprint = sprinting && distToPlayer < 4.5;
         let inCone = false;
         if (distToPlayer < effRange && distToPlayer > 0.05) {
           _enemyDir.set(Math.sin(en.group.rotation.y), 0, Math.cos(en.group.rotation.y));
@@ -1945,9 +2362,12 @@ export class CourtSceneEngine {
 
         if (inCone || heardSprint) {
           seenThisFrame = true;
-          const rate = heardSprint ? 65 : this.isCrouching ? 48 : 88;
+          en.investigatePos = this.playerPos.clone();
+          en.investigateTimer = 4.5;
+          const rate = heardSprint ? 65 : this.isCrouching ? 45 : 85;
           this.suspicion = Math.min(100, this.suspicion + rate * delta);
           if (this.suspicion >= 100) {
+            en.aiState = 'HUNT';
             coneMat.color.setHex(0xef4444);
             coneMat.opacity = 0.38;
             if (en.alertCooldown <= 0) {
@@ -2172,9 +2592,12 @@ export class CourtSceneEngine {
       sAttr.needsUpdate = true;
     }
 
-    // 2. Animate characters & patrolling enemies
+    // 2. Poll Xbox Gamepad, Animate characters & patrolling enemies
+    this.pollXboxGamepad();
     const isSprintingNow =
-      Boolean(this.keys['ShiftLeft'] || this.keys['ShiftRight']) && !this.isCrouching && this.stamina > 2;
+      (Boolean(this.keys['ShiftLeft'] || this.keys['ShiftRight']) || this.gamepadSprint) &&
+      !this.isCrouching &&
+      this.stamina > 2;
     this.animateCharacters(elapsed, delta);
     this.animateEnemies(elapsed, delta, isSprintingNow);
 
@@ -2250,13 +2673,15 @@ export class CourtSceneEngine {
       this.camera.lookAt(_currentLookAt);
       this.animatePlayerRig(elapsed, delta, 0, false);
     } else {
-      const lookYawInput = (this.keys['ArrowLeft'] ? 1 : 0) - (this.keys['ArrowRight'] ? 1 : 0);
-      const lookPitchInput = (this.keys['ArrowUp'] ? 1 : 0) - (this.keys['ArrowDown'] ? 1 : 0);
+      const lookYawInput =
+        (this.keys['ArrowLeft'] ? 1 : 0) - (this.keys['ArrowRight'] ? 1 : 0) + this.gamepadLook.x;
+      const lookPitchInput =
+        (this.keys['ArrowUp'] ? 1 : 0) - (this.keys['ArrowDown'] ? 1 : 0) + this.gamepadLook.y;
 
       let moveForward = (this.keys['KeyW'] ? 1 : 0) - (this.keys['KeyS'] ? 1 : 0);
       let moveStrafe = (this.keys['KeyD'] ? 1 : 0) - (this.keys['KeyA'] ? 1 : 0);
-      moveForward += this.virtualMove.z;
-      moveStrafe += this.virtualMove.x;
+      moveForward += this.virtualMove.z + this.gamepadMove.z;
+      moveStrafe += this.virtualMove.x + this.gamepadMove.x;
 
       if (
         this.currentLevel === 3 &&
@@ -2316,9 +2741,11 @@ export class CourtSceneEngine {
         }
 
         const isSprinting =
-          (this.keys['ShiftLeft'] || this.keys['ShiftRight']) && !this.isCrouching && this.stamina > 2;
+          (this.keys['ShiftLeft'] || this.keys['ShiftRight'] || this.gamepadSprint) &&
+          !this.isCrouching &&
+          this.stamina > 2;
         let movedDist = 0;
-        if (moveForward !== 0 || moveStrafe !== 0 || this.dashTimer > 0) {
+        if (!this.isHiddenInCover && (moveForward !== 0 || moveStrafe !== 0 || this.dashTimer > 0)) {
           if (isSprinting) {
             this.stamina = Math.max(0, this.stamina - 24 * delta);
           } else {

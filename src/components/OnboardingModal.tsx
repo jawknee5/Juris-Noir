@@ -163,6 +163,9 @@ export function OnboardingModal({
                 <li>Look Around / Orbit Camera: <span className="font-mono-tabular text-amber-300">Arrow Keys</span> or <span className="font-mono-tabular text-amber-300">Drag Canvas</span></li>
                 <li>Flashlight, UV &amp; Sense: <span className="font-mono-tabular text-amber-300">F (Light) · V (UV) · X (Sense)</span></li>
                 <li>Stealth &amp; Tactical: <span className="font-mono-tabular text-amber-300">C (Crouch) · G (Coin Lure) · ⌘ (Strobe) · Q (Cam)</span></li>
+                <li className="pt-1 text-emerald-300 font-mono-tabular">
+                  Xbox Pad: L-Stick Move · R-Stick Look · A Interact · B Dodge · X Lure · Y UV · LB Sense · RB Strobe · LT Light · RT Sprint · L3 Crouch · R3 Cam · Menu Dossier
+                </li>
               </ul>
             </div>
 

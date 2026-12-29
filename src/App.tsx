@@ -20,7 +20,7 @@ import {
   CutsceneShot,
   getCutscenesForCampaign
 } from './data/cutscenes';
-import { CourtSceneEngine, PerspectiveMode, StealthStatus, TrialCameraPreset } from './three/CourtSceneEngine';
+import { CourtSceneEngine, MinimapSnapshot, PerspectiveMode, StealthStatus, TrialCameraPreset } from './three/CourtSceneEngine';
 import {
   BossEncounterConfig,
   CampaignId,
@@ -209,11 +209,15 @@ export default function App() {
     flashlightActive: boolean;
     coinReady: boolean;
     senseActive: boolean;
+    hiddenInCover: boolean;
     stamina: number;
     suspicion: number;
     stealthStatus: StealthStatus;
+    lightExposure: number;
     nearestAction: string | null;
     perspective: PerspectiveMode;
+    gamepadConnected: boolean;
+    minimap: MinimapSnapshot;
   }>({
     crouching: false,
     sprinting: false,
@@ -221,13 +225,35 @@ export default function App() {
     flashlightActive: false,
     coinReady: true,
     senseActive: false,
+    hiddenInCover: false,
     stamina: 100,
     suspicion: 0,
     stealthStatus: 'HIDDEN',
+    lightExposure: 20,
     nearestAction: null,
-    perspective: 'third_person'
+    perspective: 'third_person',
+    gamepadConnected: false,
+    minimap: {
+      player: { x: 0, z: 6.4, yaw: Math.PI },
+      enemies: [],
+      hideSpots: [],
+      checkpoints: [],
+      objectives: []
+    }
   });
   const [bypassPromptLevel, setBypassPromptLevel] = useState<LevelId | null>(null);
+  const [bustedOpen, setBustedOpen] = useState(false);
+
+  // Trigger Fail/Mistrial Checkpoint when Credibility hits 0
+  useEffect(() => {
+    if (credibility <= 0 && !activeCutsceneId && !bustedOpen) {
+      setActiveBoss(null);
+      setActivePuzzle(null);
+      setTrialActive(false);
+      engineRef.current?.setBossEncounterPos(null);
+      setBustedOpen(true);
+    }
+  }, [activeCutsceneId, bustedOpen, credibility]);
 
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<CourtSceneEngine | null>(null);
@@ -334,7 +360,9 @@ export default function App() {
     onInteractPuzzle: (_id: string) => {},
     onInteractBoss: (_id: string) => {},
     onEnemyAlert: (_name: string) => {},
-    onSilentTakedown: (_name: string) => {}
+    onSilentTakedown: (_name: string) => {},
+    onToggleUv: () => {},
+    onToggleDossier: () => {}
   });
 
   callbacksRef.current.onInteractEvidence = (evidenceId: string) => {
@@ -440,6 +468,12 @@ export default function App() {
       onInteractBoss: (id) => callbacksRef.current.onInteractBoss(id),
       onEnemyAlert: (name) => callbacksRef.current.onEnemyAlert(name),
       onSilentTakedown: (name) => callbacksRef.current.onSilentTakedown(name),
+      onToggleUvFromGamepad: () => callbacksRef.current.onToggleUv(),
+      onToggleDossierFromGamepad: () => callbacksRef.current.onToggleDossier(),
+      onCheckpointReached: (label) => {
+        audioEngine.playEvidenceChime();
+        showToast(`Checkpoint Saved: ${label}`);
+      },
       onPlayerStateHud: (hud) => setPlayerHud(hud),
       onHoverLabel: (label) => setHoverLabel(label),
       onContextLostState: (lost) => setContextLost(lost),
@@ -647,6 +681,9 @@ export default function App() {
     });
   }, []);
 
+  callbacksRef.current.onToggleUv = handleToggleUv;
+  callbacksRef.current.onToggleDossier = () => setDossierOpen((prev) => !prev);
+
   const handleToggleMute = () => {
     audioEngine.startAmbient();
     const next = !isMuted;
@@ -700,11 +737,11 @@ export default function App() {
       {/* Dedicated WebGL Mount Container */}
       <div ref={canvasMountRef} className="fixed inset-0 z-0" />
 
-      {/* Subtle UV Blacklight Edge Tint when UV Active */}
+      {/* Subtle Splinter Cell Night-Vision / UV Scan Edge Tint when UV Active */}
       {uvActive && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-10 pointer-events-none border-4 border-violet-500/45 shadow-[inset_0_0_90px_rgba(139,92,246,0.28)]"
+          className="fixed inset-0 z-10 pointer-events-none border-4 border-emerald-400/45 bg-emerald-950/15 shadow-[inset_0_0_110px_rgba(16,185,129,0.28)]"
         />
       )}
 
@@ -738,6 +775,45 @@ export default function App() {
         />
       )}
 
+      {/* OPSAT Tactical Level Minimap & Themed Equipment Strip */}
+      {!activeCutsceneScript && !onboardingOpen && !dossierOpen && (
+        <div className="fixed top-16 right-4 z-20 pointer-events-none flex flex-col items-end gap-2">
+          <div className="w-32 h-32 rounded-lg bg-[#090d14]/90 border border-emerald-500/40 shadow-xl p-1.5">
+            <div className="flex items-center justify-between text-[9px] font-mono-tabular text-emerald-300 mb-0.5 px-0.5">
+              <span>OPSAT MAP</span>
+              <span>S{currentLevel}</span>
+            </div>
+            <svg viewBox="-10 -14 20 24" className="w-full h-[104px] bg-[#06090e] rounded border border-slate-800">
+              {playerHud.minimap.hideSpots.map((h, i) => (
+                <rect key={`h-${i}`} x={h.x - 0.55} y={h.z - 0.55} width={1.1} height={1.1} fill="#10b981" opacity={0.55} />
+              ))}
+              {playerHud.minimap.checkpoints.map((c, i) => (
+                <circle key={`cp-${i}`} cx={c.x} cy={c.z} r={0.55} fill="none" stroke={c.reached ? '#10b981' : '#38bdf8'} strokeWidth={0.25} />
+              ))}
+              {playerHud.minimap.objectives.map((o, i) => (
+                <circle
+                  key={`o-${i}`}
+                  cx={o.x}
+                  cy={o.z}
+                  r={0.45}
+                  fill={o.kind === 'boss' ? '#ef4444' : o.kind === 'puzzle' ? '#f59e0b' : o.kind === 'clue' ? '#a855f7' : '#38bdf8'}
+                />
+              ))}
+              {playerHud.minimap.enemies.map((e, i) => (
+                <circle
+                  key={`e-${i}`}
+                  cx={e.x}
+                  cy={e.z}
+                  r={0.52}
+                  fill={e.ko ? '#64748b' : e.state === 'HUNT' ? '#ef4444' : e.state === 'SUSPICIOUS' ? '#f97316' : '#facc15'}
+                />
+              ))}
+              <circle cx={playerHud.minimap.player.x} cy={playerHud.minimap.player.z} r={0.62} fill="#22c55e" stroke="#ffffff" strokeWidth={0.22} />
+            </svg>
+          </div>
+        </div>
+      )}
+
       {/* Interactive Raycast Hover Prompt, PS2 Stance & Story Objective Strip */}
       {!dossierOpen && !onboardingOpen && !activeCutsceneScript && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center gap-1.5">
@@ -765,11 +841,21 @@ export default function App() {
                 {playerHud.stealthStatus} {playerHud.suspicion > 0 ? `${playerHud.suspicion}%` : ''}
               </span>
               <span className="text-slate-600">·</span>
-              <span className={playerHud.crouching ? 'text-sky-300 font-semibold' : 'text-slate-400'}>
-                {playerHud.crouching ? 'CROUCH [C]' : playerHud.sprinting ? 'SPRINT' : 'STAND'}
+              <span className={playerHud.hiddenInCover ? 'text-emerald-300 font-semibold' : playerHud.crouching ? 'text-sky-300 font-semibold' : 'text-slate-400'}>
+                {playerHud.hiddenInCover ? 'IN COVER [Space Exit]' : playerHud.crouching ? 'CROUCH [C]' : playerHud.sprinting ? 'SPRINT' : 'STAND'}
+              </span>
+              <span className="text-slate-600">·</span>
+              <span className={playerHud.lightExposure < 35 ? 'text-emerald-300 font-semibold' : 'text-amber-300'}>
+                {playerHud.lightExposure < 35 ? `SHADOW ${playerHud.lightExposure}%` : `LIT ${playerHud.lightExposure}%`}
               </span>
               <span className="text-slate-600">·</span>
               <span className="text-slate-400">STM {playerHud.stamina}%</span>
+              {playerHud.gamepadConnected && (
+                <>
+                  <span className="text-slate-600">·</span>
+                  <span className="text-emerald-300 font-semibold">XBOX PAD</span>
+                </>
+              )}
               <span className="text-slate-600">·</span>
               <span className="text-amber-300">
                 {currentLevel === 1
@@ -865,6 +951,37 @@ export default function App() {
           onTossCoin={() => engineRef.current?.tossDistractionCoin()}
           senseActive={playerHud.senseActive}
           onToggleSense={() => engineRef.current?.toggleDetectiveSense()}
+          onResetProgress={() => {
+            const stageClueIds = new Set(
+              activeCampaign.clues.filter((c) => c.level === currentLevel).map((c) => c.id)
+            );
+            const stagePuzIds = new Set(
+              activeCampaign.puzzles.filter((p) => p.level === currentLevel).map((p) => p.id)
+            );
+            const stageBossIds = new Set(
+              activeCampaign.bosses.filter((b) => b.level === currentLevel).map((b) => b.id)
+            );
+            setDiscoveredClues((prev) => {
+              const next = { ...prev };
+              stageClueIds.forEach((id) => delete next[id]);
+              return next;
+            });
+            setSolvedPuzzles((prev) => {
+              const next = { ...prev };
+              stagePuzIds.forEach((id) => delete next[id]);
+              return next;
+            });
+            setDefeatedBosses((prev) => {
+              const next = { ...prev };
+              stageBossIds.forEach((id) => delete next[id]);
+              return next;
+            });
+            setCredibility((c) => Math.max(55, c));
+            setActiveBoss(null);
+            setActivePuzzle(null);
+            engineRef.current?.resetStageState();
+            showToast(`Stage ${currentLevel} reset: clues, locks, and patrols restored.`);
+          }}
         />
       )}
 
@@ -1072,6 +1189,35 @@ export default function App() {
         focusedExhibitId={focusedExhibitId}
         onFocusExhibit={(id) => setFocusedExhibitId(id)}
       />
+
+      {/* Credibility 0% Fail / Mistrial Checkpoint Modal */}
+      {bustedOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+          <div className="max-w-md w-full bg-[#12141e] border-2 border-rose-500/60 rounded-xl p-6 text-center shadow-2xl space-y-4">
+            <div className="text-xs font-mono-tabular text-rose-400 tracking-wider">
+              CREDIBILITY DEPLETED · 0%
+            </div>
+            <h2 className="font-display text-2xl font-semibold text-white">
+              Blown Cover / Mistrial
+            </h2>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Repeated detection or overruled arguments dropped your Judicial Credibility to 0%. Your collected exhibits remain safe—restore your checkpoint to retry Stage {currentLevel}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setCredibility(55);
+                setBustedOpen(false);
+                engineRef.current?.resetStageState();
+                showToast(`Checkpoint Restored (55% Credibility) — Stage ${currentLevel} Ready.`);
+              }}
+              className="w-full py-2.5 text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#0c0f16] rounded-md cursor-pointer"
+            >
+              Restore Checkpoint (55% Credibility)
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Onboarding & Campaign Briefing Modal */}
       <OnboardingModal
